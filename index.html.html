@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>獣医師監修：愛犬の健康偏差値・精密検査</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .blur-content {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+        .cta-gradient {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+        .hidden {
+            display: none;
+        }
+        .question-card {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-white to-blue-50 min-h-screen">
+    <main class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-block bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-3">
+                獣医師監修
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">愛犬の健康偏差値・精密検査</h1>
+            <p class="text-sm text-gray-600">全30問の詳細診断に基づき、あなたの愛犬の「今」を可視化します</p>
+        </div>
+
+        <!-- Step 1: Cartel Creation -->
+        <div id="step-cartel" class="glass-card rounded-3xl p-8 shadow-2xl mb-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-6">【Step 1】カルテ作成</h2>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">愛犬の名前</label>
+                <input type="text" id="dog-name" placeholder="例：ポチ" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-green-500 transition">
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-3">サイズ</label>
+                <div class="flex gap-3">
+                    <button onclick="selectSize('小型')" class="flex-1 py-3 px-4 border-2 border-gray-200 rounded-lg font-medium transition hover:border-green-500 hover:bg-green-50" id="size-small">小型</button>
+                    <button onclick="selectSize('中型')" class="flex-1 py-3 px-4 border-2 border-gray-200 rounded-lg font-medium transition hover:border-green-500 hover:bg-green-50" id="size-medium">中型</button>
+                    <button onclick="selectSize('大型')" class="flex-1 py-3 px-4 border-2 border-gray-200 rounded-lg font-medium transition hover:border-green-500 hover:bg-green-50" id="size-large">大型</button>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">現在の年齢（歳）</label>
+                <input type="number" id="dog-age" placeholder="例：5" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-green-500 transition">
+            </div>
+
+            <button onclick="startDiagnosis()" class="w-full py-4 cta-gradient text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:scale-105">
+                精密検査を開始する
+            </button>
+        </div>
+
+        <!-- Step 2: Diagnosis Questions -->
+        <div id="step-diagnosis" class="hidden glass-card rounded-3xl p-8 shadow-2xl mb-8">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="progress-text" class="text-sm font-bold text-green-600">第1部: 消化器・代謝</span>
+                    <span id="progress-count" class="text-sm font-bold text-gray-600">1 / 30</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-gradient-to-r from-green-500 to-emerald-600 h-2 rounded-full transition-all" style="width: 3.33%"></div>
+                </div>
+            </div>
+
+            <div id="question-container" class="question-card mb-8">
+                <h3 id="question-title" class="text-lg font-bold text-gray-900 mb-2">質問内容がここに入ります</h3>
+                <p id="question-desc" class="text-sm text-gray-600 mb-6">質問の詳細説明がここに入ります</p>
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Results -->
+        <div id="step-result" class="hidden">
+            <!-- Result Summary -->
+            <div class="glass-card rounded-3xl p-8 shadow-2xl mb-8">
+                <div class="text-center mb-8">
+                    <h2 id="res-dog-name" class="text-2xl font-bold text-gray-900 mb-1">ちゃんの診断結果</h2>
+                    <p class="text-sm text-gray-600">30問の詳細分析に基づいた総合評価</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 text-center border border-green-200">
+                        <p class="text-xs text-gray-600 font-semibold mb-2">健康偏差値</p>
+                        <p id="res-deviation" class="text-4xl font-bold text-green-600">50</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 text-center border border-blue-200">
+                        <p class="text-xs text-gray-600 font-semibold mb-2">人間換算年齢</p>
+                        <p id="res-human-age" class="text-4xl font-bold text-blue-600">--</p>
+                    </div>
+                </div>
+
+                <div class="text-center mb-8">
+                    <p class="text-xs text-gray-600 font-semibold mb-3">総合判定ランク</p>
+                    <div class="inline-block bg-gradient-to-r from-gray-100 to-gray-200 rounded-2xl px-8 py-4 border-2 border-gray-300">
+                        <p id="res-rank" class="text-5xl font-black text-gray-800">B</p>
+                    </div>
+                </div>
+
+                <div class="w-full max-w-[300px] mx-auto mb-6">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Report & LINE CTA -->
+            <div class="glass-card rounded-3xl p-8 shadow-2xl relative">
+                <h3 class="text-lg font-bold text-gray-800 mb-6 flex items-center">
+                    <span class="mr-3">📊</span> 詳細分析レポート
+                </h3>
+                <p class="text-sm text-gray-600 mb-6">30問の回答データを分析した結果、以下のリスクが見つかりました。</p>
+                
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
+                    <p class="text-red-700 font-bold text-sm mb-2">⚠️ 柴先生からの緊急フィードバック</p>
+                    <p id="emergency-feedback" class="text-gray-800 text-sm leading-relaxed font-medium">
+                        <!-- Feedback injected here -->
+                    </p>
+                </div>
+
+                <!-- Blurred Section -->
+                <div id="blurred-section" class="relative">
+                    <div id="blur-content" class="blur-content space-y-6 mb-6">
+                        <div id="detailed-report-container">
+                            <!-- Dynamic content will be injected here -->
+                        </div>
+                    </div>
+                    
+                    <!-- CTA Overlay -->
+                    <div id="cta-overlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-white bg-opacity-0 transition-all duration-500">
+                        <div class="mb-4">
+                            <span class="text-5xl">🔒</span>
+                        </div>
+                        <p class="text-gray-800 font-bold mb-6 text-sm">
+                            残り30項目の詳細分析レポートと<br>
+                            具体的な改善アドバイスを公開中
+                        </p>
+                        <button onclick="toggleBlur()" class="w-full py-4 cta-gradient text-white font-bold rounded-2xl shadow-xl flex items-center justify-center hover:scale-105 transition-transform">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/LINE_logo.svg" class="w-6 h-6 mr-2 invert" alt="LINE">
+                            詳細レポートをLINEで受け取る
+                        </button>
+                        <p class="text-[10px] text-gray-400 mt-4">※登録は無料です。いつでも解除可能です。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-xs text-gray-500">
+        © 2026 柴先生の愛犬健康診断プロジェクト
+    </footer>
+
+    <script>
+        const questions = [
+            // 第1部: 消化器・代謝
+            { 
+                category: '消化器・代謝', 
+                title: '食事のスピード・食べ方',
+                desc: '毎日の食事時間を観察してください。5分以内に完食するのが目安です。',
+                options: ['5分以内に完食する', '遊び食べをしながら食べる', '食べ始めるまで時間がかかる'] 
+            },
+            { 
+                category: '消化器・代謝', 
+                title: '嘔吐・吐き気の頻度',
+                desc: '月に何回程度、嘔吐や吐き気の症状が見られますか？',
+                options: ['ほぼなし（年1回未満）', '月1～2回程度', '週1回以上'] 
+            },
+            { 
+                category: '消化器・代謝', 
+                title: '便の状態・色・ニオイ',
+                desc: '毎日の便をチェックしてください。理想的な便は茶色で、つかみやすい硬さです。',
+                options: ['理想的（茶色・つかみやすい）', '少し緩い・ニオイが強い', '下痢気味・黒い・血が混じる'] 
+            },
+            { 
+                category: '消化器・代謝', 
+                title: '体型・体重の変化',
+                desc: '肋骨が軽く触れるのが理想的です。肋骨が見えたり、触れなかったりしませんか？',
+                options: ['理想的（肋骨が軽く触れる）', '肥満気味（肋骨が触りにくい）', '痩せている（肋骨が見える）'] 
+            },
+            { 
+                category: '消化器・代謝', 
+                title: '食後の様子・活動性',
+                desc: '食後、元気に活動しますか？それとも疲れやすくなりますか？',
+                options: ['元気に活動する', '普通（特に変化なし）', '疲れ気味・ぐったりしている'] 
+            },
+            // 第2部: 腎臓・泌尿器
+            { 
+                category: '腎臓・泌尿器', 
+                title: '尿の色・量・ニオイ',
+                desc: '尿の色は薄い黄色が正常です。濃い色や異臭がないか確認してください。',
+                options: ['薄い黄色・正常なニオイ', 'やや濃い・ニオイが強い', '濃い茶色・強烈なニオイ'] 
+            },
+            { 
+                category: '腎臓・泌尿器', 
+                title: '排尿時の姿勢・違和感',
+                desc: '排尿時に痛がったり、不自然な姿勢をしたりしていませんか？',
+                options: ['正常な姿勢・違和感なし', '時々違和感がある・姿勢が不自然', 'よく違和感がある・排尿困難'] 
+            },
+            { 
+                category: '腎臓・泌尿器', 
+                title: '水の飲み方・飲水量',
+                desc: '1日の飲水量が急に増えたり、減ったりしていませんか？',
+                options: ['適量（毎日安定）', '少し多めになった', 'かなり多い・または極端に少ない'] 
+            },
+            { 
+                category: '腎臓・泌尿器', 
+                title: '夜間排尿・夜泣き',
+                desc: '夜間に何度もトイレに行ったり、夜泣きしたりしていませんか？',
+                options: ['ほぼなし', '時々ある（月1～2回）', 'よくある（週1回以上）'] 
+            },
+            { 
+                category: '腎臓・泌尿器', 
+                title: '漏尿・失禁の有無',
+                desc: '寝ている間や、くしゃみをした時などに尿が漏れていませんか？',
+                options: ['ほぼなし', '稀にある', 'よくある'] 
+            },
+            // 第3部: 運動器・痛み
+            { 
+                category: '運動器・痛み', 
+                title: '足腰の動き・柔軟性',
+                desc: '歩く時や立ち上がる時に、スムーズに動きますか？',
+                options: ['スムーズ・元気に動く', '時々違和感がある', 'よく違和感がある・動きが鈍い'] 
+            },
+            { 
+                category: '運動器・痛み', 
+                title: '段差の上り下り',
+                desc: 'ソファやベッドへの上り下りで、躊躇したり時間がかかったりしますか？',
+                options: ['スムーズに上り下りできる', 'やや躊躇する・時間がかかる', 'かなり躊躇する・補助が必要'] 
+            },
+            { 
+                category: '運動器・痛み', 
+                title: '歩き方・跛行の有無',
+                desc: '歩く時に足を引きずったり、片足に体重をかけなかったりしていませんか？',
+                options: ['正常な歩き方', '時々跛行がある', 'よく跛行がある・歩き方が不自然'] 
+            },
+            { 
+                category: '運動器・痛み', 
+                title: '関節の腫れ・硬さ',
+                desc: '膝や肘、肩などの関節を触ると、腫れたり硬くなったりしていませんか？',
+                options: ['腫れなし・正常な柔軟性', '軽度の腫れ・硬さ', '明らかな腫れ・著しく硬い'] 
+            },
+            { 
+                category: '運動器・痛み', 
+                title: 'しゃがみ込み・座る時の様子',
+                desc: 'トイレをする時や、座る時に困難さはありませんか？',
+                options: ['スムーズにしゃがめる', 'やや困難・時間がかかる', 'かなり困難・痛がる'] 
+            },
+            // 第4部: 顔周り・皮膚
+            { 
+                category: '顔周り・皮膚', 
+                title: '目の濁り・白濁',
+                desc: '目の中心（瞳）が濁ったり、白くなったりしていませんか？',
+                options: ['透明・濁りなし', '軽度の濁り', '著しい濁り・白内障の可能性'] 
+            },
+            { 
+                category: '顔周り・皮膚', 
+                title: '涙やけ・目の周りの変化',
+                desc: '目の下が茶色くなったり、涙が多く出たりしていませんか？',
+                options: ['ほぼなし', '軽度の涙やけ', '著しい涙やけ・目の周りが炎症'] 
+            },
+            { 
+                category: '顔周り・皮膚', 
+                title: '口臭・歯の状態',
+                desc: '口臭が強くないか、歯に歯石がついていないか確認してください。',
+                options: ['口臭なし・歯が清潔', 'やや口臭・軽度の歯石', '強い口臭・著しい歯石・歯肉炎'] 
+            },
+            { 
+                category: '顔周り・皮膚', 
+                title: '耳の状態・耳垢・ニオイ',
+                desc: '耳の中が赤くないか、ニオイがしないか確認してください。',
+                options: ['ピンク色・清潔・ニオイなし', 'やや赤い・軽度のニオイ', '赤い・強いニオイ・耳垢が多い'] 
+            },
+            { 
+                category: '顔周り・皮膚', 
+                title: '皮膚・毛並みの状態',
+                desc: 'フケが出たり、毛がパサついたり、痒がったりしていませんか？',
+                options: ['毛並みが良い・皮膚が健康', 'やや乾燥・フケが少しある', 'パサパサ・フケが多い・痒がる'] 
+            },
+            // 第5部: 循環器・呼吸
+            { 
+                category: '循環器・呼吸', 
+                title: '咳の有無・頻度',
+                desc: '乾いた咳や湿った咳が出ていませんか？特に夜間や運動後に注意。',
+                options: ['ほぼなし', '時々ある（月1～2回）', 'よくある（週1回以上）'] 
+            },
+            { 
+                category: '循環器・呼吸', 
+                title: '呼吸の様子・息遣い',
+                desc: '安静時に呼吸が荒くないか、ハーハーと息をしていないか確認してください。',
+                options: ['正常・静か', '時々荒い・ハーハーすることがある', 'よく荒い・常にハーハーしている'] 
+            },
+            { 
+                category: '循環器・呼吸', 
+                title: '疲れやすさ・運動耐性',
+                desc: '少しの運動で疲れたり、すぐに横になったりしていませんか？',
+                options: ['元気・運動好き', 'やや疲れ気味', 'かなり疲れ気味・すぐに横になる'] 
+            },
+            { 
+                category: '循環器・呼吸', 
+                title: '運動後の回復時間',
+                desc: '散歩や遊びの後、どのくらいで元気に戻りますか？',
+                options: ['すぐに元気になる（数分以内）', '普通（10～20分程度）', '遅い（30分以上かかる）'] 
+            },
+            { 
+                category: '循環器・呼吸', 
+                title: '舌・歯肉の色',
+                desc: '舌やほっぺの内側がピンク色ですか？それとも淡白ですか？',
+                options: ['ピンク色・健康的', 'やや淡白', 'かなり淡白・白っぽい'] 
+            },
+            // 第6部: メンタル・脳
+            { 
+                category: 'メンタル・脳', 
+                title: '認知機能・反応性',
+                desc: '呼びかけに反応したり、命令を理解したりしますか？',
+                options: ['良好・反応が早い', 'やや低下・反応が遅れることがある', 'かなり低下・反応が鈍い'] 
+            },
+            { 
+                category: 'メンタル・脳', 
+                title: 'ストレス反応・不安',
+                desc: '音に敏感に反応したり、不安そうにしたりしていませんか？',
+                options: ['低い・落ち着いている', '普通', '高い・敏感・不安そう'] 
+            },
+            { 
+                category: 'メンタル・脳', 
+                title: '行動の変化・異常行動',
+                desc: '最近、異常な行動（旋回、徘徊、同じ場所を舐めるなど）がありますか？',
+                options: ['ほぼなし', '軽度・時々ある', '著しい・頻繁にある'] 
+            },
+            { 
+                category: 'メンタル・脳', 
+                title: '睡眠の質・睡眠時間',
+                desc: 'ぐっすり寝ていますか？それとも夜中に何度も起きたりしていますか？',
+                options: ['良好・よく寝ている', 'やや悪い・時々起きる', 'かなり悪い・頻繁に起きる'] 
+            },
+            { 
+                category: 'メンタル・脳', 
+                title: '徘徊・旋回・同じ行動の繰り返し',
+                desc: '同じ場所をぐるぐる回ったり、同じ行動を繰り返したりしていませんか？',
+                options: ['ほぼなし', '時々ある（月1～2回）', 'よくある（週1回以上）'] 
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let dogData = { name: '', size: '', age: 0 };
+        let catScores = [];
+
+        function selectSize(size) {
+            dogData.size = size;
+            document.getElementById('size-small').classList.remove('border-green-500', 'bg-green-50');
+            document.getElementById('size-medium').classList.remove('border-green-500', 'bg-green-50');
+            document.getElementById('size-large').classList.remove('border-green-500', 'bg-green-50');
+            document.getElementById('size-' + (size === '小型' ? 'small' : size === '中型' ? 'medium' : 'large')).classList.add('border-green-500', 'bg-green-50');
+        }
+
+        function startDiagnosis() {
+            dogData.name = document.getElementById('dog-name').value || 'わんちゃん';
+            dogData.age = parseInt(document.getElementById('dog-age').value) || 5;
+            if (!dogData.size) {
+                alert('サイズを選択してください');
+                return;
+            }
+            document.getElementById('step-cartel').classList.add('hidden');
+            document.getElementById('step-diagnosis').classList.remove('hidden');
+            currentQuestion = 0;
+            answers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResult();
+                return;
+            }
+            const q = questions[currentQuestion];
+            const categoryIndex = Math.floor(currentQuestion / 5);
+            const categoryNum = categoryIndex + 1;
+            const categoryNames = ['消化器・代謝', '腎臓・泌尿器', '運動器・痛み', '顔周り・皮膚', '循環器・呼吸', 'メンタル・脳'];
+            
+            document.getElementById('progress-text').innerText = `第${categoryNum}部: ${categoryNames[categoryIndex]}`;
+            document.getElementById('progress-count').innerText = `${currentQuestion + 1} / 30`;
+            document.getElementById('progress-bar').style.width = ((currentQuestion + 1) / 30 * 100) + '%';
+            document.getElementById('question-title').innerText = q.title;
+            document.getElementById('question-desc').innerText = q.desc;
+            
+            // 動的に選択肢を生成
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const scores = [3, 0, -3];
+            q.options.forEach((option, idx) => {
+                const button = document.createElement('button');
+                button.onclick = () => nextQuestion(scores[idx]);
+                button.className = 'w-full py-4 px-4 border-2 rounded-lg font-semibold transition text-left';
+                
+                if (idx === 0) {
+                    button.className += ' bg-green-50 border-green-300 text-green-700 hover:bg-green-100';
+                } else if (idx === 1) {
+                    button.className += ' bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100';
+                } else {
+                    button.className += ' bg-red-50 border-red-300 text-red-700 hover:bg-red-100';
+                }
+                
+                button.innerHTML = option + ' →';
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function nextQuestion(score) {
+            answers.push(score);
+            currentQuestion++;
+            if (currentQuestion >= questions.length) {
+                showResult();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function generateDetailedReport() {
+            const categoryDetails = [
+                {
+                    name: '消化器・代謝',
+                    color: 'bg-amber-50 border-amber-300',
+                    textColor: 'text-amber-900',
+                    risks: [
+                        { 
+                            title: '食欲不振・嘔吐の兆候', 
+                            desc: '消化器系の不調を示す重要なサインです。栄養吸収が低下している可能性があります。',
+                            details: '食欲がない、または嘔吐が頻繁に起こる場合、胃腸炎、膵炎、または内臓疾患の初期症状かもしれません。特に高齢犬では深刻な疾患の前兆となることもあります。',
+                            action: '【家庭でまず確認すべきこと】食事の量や質を記録し、嘔吐の時間帯や内容（食べ物、液体など）をメモしてください。',
+                            warning: '嘔吐が続く場合は、できるだけ早く獣医師の診察を受けてください。'
+                        },
+                        { 
+                            title: '便の異常・腸内環境の乱れ', 
+                            desc: '腸内環境が悪化している可能性があります。食物繊維の調整や定期的な検査が必要です。',
+                            details: '下痢や便秘は、単なる食事の問題だけでなく、寄生虫感染、アレルギー、または腸内細菌のバランス異常を示唆しています。',
+                            action: '【家庭でまず確認すべきこと】便の色、固さ、ニオイを毎日チェックしてください。黒い便や血が混じっている場合は特に注意が必要です。',
+                            warning: '便の異常が1週間以上続く場合は、獣医師に相談してください。'
+                        },
+                        { 
+                            title: '体型管理・肥満リスク', 
+                            desc: '肥満は万病の元です。適切な食事量と運動が重要です。',
+                            details: '肥満は糖尿病、関節炎、心臓病、腫瘍など、多くの疾患のリスク要因となります。愛犬の肋骨が軽く触れるのが理想的な体型です。',
+                            action: '【家庭でまず確認すべきこと】毎月、愛犬の体重を測定し、記録してください。1ヶ月で5%以上の体重変化がないか確認しましょう。',
+                            warning: '肥満が進行している場合は、食事量の見直しと運動量の増加を検討してください。'
+                        }
+                    ]
+                },
+                {
+                    name: '腎臓・泌尿器',
+                    color: 'bg-blue-50 border-blue-300',
+                    textColor: 'text-blue-900',
+                    risks: [
+                        { 
+                            title: '尿の異常（色・量・ニオイ）', 
+                            desc: '腎臓機能の低下を示す最初の兆候です。定期的な尿検査が必要です。',
+                            details: '尿が濃い色になったり、ニオイが強くなったりするのは、腎臓が十分に機能していない証拠です。一度失った腎機能は戻りません。早期発見が非常に重要です。',
+                            action: '【家庭でまず確認すべきこと】毎日、尿の色とニオイをチェックしてください。尿が濃い茶色や、異臭がする場合は要注意です。',
+                            warning: '尿の異常が見られたら、すぐに獣医師に相談し、尿検査と血液検査を受けてください。'
+                        },
+                        { 
+                            title: '排尿時の異常・泌尿器感染', 
+                            desc: '泌尿器系の感染や結石の可能性があります。獣医師の診察が必要です。',
+                            details: '排尿時に痛がったり、不自然な姿勢をしたりするのは、膀胱炎、尿道炎、または尿結石の兆候です。放置すると尿路閉塞という命に関わる状態になる可能性があります。',
+                            action: '【家庭でまず確認すべきこと】排尿の頻度、量、姿勢を観察してください。排尿困難や血尿が見られたら、すぐに獣医師に連絡してください。',
+                            warning: '尿が出ない、または血尿が見られる場合は、緊急対応が必要です。'
+                        },
+                        { 
+                            title: '予防的対策・腎臓ケア', 
+                            desc: '新鮮な水の常時提供、食事管理、定期的な健康診断が重要です。',
+                            details: '腎臓病は「沈黙の病気」と呼ばれ、症状が出た時には既に進行していることが多いです。予防が最善の対策です。',
+                            action: '【家庭でまず確認すべきこと】常に新鮮な水を提供し、飲水量を観察してください。年1回は血液検査と尿検査を受けることをお勧めします。',
+                            warning: '高齢犬（7歳以上）は特に腎臓病のリスクが高いため、定期的な検査が必須です。'
+                        }
+                    ]
+                },
+                {
+                    name: '運動器・痛み',
+                    color: 'bg-orange-50 border-orange-300',
+                    textColor: 'text-orange-900',
+                    risks: [
+                        { 
+                            title: '関節の違和感・関節炎', 
+                            desc: '加齢に伴う関節炎やヘルニアの可能性があります。',
+                            details: '足腰の違和感は、変形性関節症（OA）、椎間板ヘルニア、または股関節形成不全の兆候かもしれません。早期の対応で、進行を遅らせることができます。',
+                            action: '【家庭でまず確認すべきこと】関節を軽く触って、腫れや熱感、痛みの反応がないか確認してください。',
+                            warning: '関節の痛みが見られたら、獣医師に相談し、X線検査を受けることをお勧めします。'
+                        },
+                        { 
+                            title: '歩行異常・跛行', 
+                            desc: '痛みのサインかもしれません。早期の診断が重要です。',
+                            details: '片足を引きずったり、体重をかけなかったりするのは、関節痛、神経障害、または筋肉の萎縮を示唆しています。',
+                            action: '【家庭でまず確認すべきこと】歩く様子をビデオに撮り、獣医師に見せてください。歩き方の変化を記録することが診断に役立ちます。',
+                            warning: '急に歩き方が変わった場合は、脊髄損傷の可能性もあるため、すぐに獣医師に相談してください。'
+                        },
+                        { 
+                            title: '運動器ケア・リハビリ', 
+                            desc: '運動量の調整、サプリメント補給（グルコサミン等）、温熱療法をご検討ください。',
+                            details: '関節の健康を保つには、適度な運動と栄養管理が重要です。サプリメントやリハビリテーションで、生活の質を大きく改善できます。',
+                            action: '【家庭でまず確認すべきこと】毎日の散歩の距離と時間を記録し、愛犬の反応を観察してください。',
+                            warning: '関節サプリメントの効果が出るには3～6ヶ月かかることもあります。根気強く続けることが大切です。'
+                        }
+                    ]
+                },
+                {
+                    name: '顔周り・皮膚',
+                    color: 'bg-rose-50 border-rose-300',
+                    textColor: 'text-rose-900',
+                    risks: [
+                        { 
+                            title: '目の濁り・白内障', 
+                            desc: '白内障やアレルギーの可能性があります。眼科検査をお勧めします。',
+                            details: '目の濁りは加齢に伴う白内障の典型的な症状です。進行すると失明に至る可能性があります。早期発見で、進行を遅らせることができます。',
+                            action: '【家庭でまず確認すべきこと】懐中電灯を使って、目の中心を照らし、濁りの有無を確認してください。',
+                            warning: '目の濁りが見られたら、獣医眼科医の診察を受けることをお勧めします。'
+                        },
+                        { 
+                            title: '口臭・歯周病', 
+                            desc: '歯周病は全身疾患の原因になります。定期的なクリーニングが重要です。',
+                            details: '口臭は歯周病の最初のサインです。歯周病が進行すると、バクテリアが血管を通じて全身に広がり、心臓病や腎臓病を引き起こす可能性があります。',
+                            action: '【家庭でまず確認すべきこと】毎日、歯と歯肉をチェックしてください。歯肉が赤くないか、歯石がついていないか確認しましょう。',
+                            warning: '歯周病が進行している場合は、獣医師に相談し、歯石除去を検討してください。'
+                        },
+                        { 
+                            title: '皮膚トラブル・アレルギー', 
+                            desc: 'アレルギーやホルモン異常が考えられます。スキンケアと食事管理を見直してください。',
+                            details: '皮膚の問題は、食物アレルギー、環境アレルギー、またはホルモン異常を示唆しています。痒みは愛犬の生活の質を大きく低下させます。',
+                            action: '【家庭でまず確認すべきこと】皮膚の状態を毎日チェックし、痒がる場所や時間帯を記録してください。',
+                            warning: '皮膚トラブルが続く場合は、獣医師に相談し、アレルギー検査を受けることをお勧めします。'
+                        }
+                    ]
+                },
+                {
+                    name: '循環器・呼吸',
+                    color: 'bg-red-50 border-red-300',
+                    textColor: 'text-red-900',
+                    risks: [
+                        { 
+                            title: '咳・呼吸異常・心臓病', 
+                            desc: 'その「咳」は風邪ではなく、心臓からのSOSかもしれません。',
+                            details: '乾いた咳は、心臓病の典型的な症状です。特に夜間や運動後に咳が出る場合は、心臓に負担がかかっている証拠です。心臓病は進行性の疾患であり、早期発見が非常に重要です。',
+                            action: '【家庭でまず確認すべきこと】咳の時間帯、頻度、タイプ（乾いた咳か湿った咳か）を記録してください。',
+                            warning: '咳が続く場合は、すぐに獣医師に相談し、心臓検査（エコー、X線）を受けてください。'
+                        },
+                        { 
+                            title: '疲れやすさ・心臓機能低下', 
+                            desc: '心臓機能の低下を示す可能性があります。循環器の精密検査を推奨します。',
+                            details: '少しの運動で疲れたり、すぐに横になったりするのは、心臓が十分に血液を全身に送れていない証拠です。',
+                            action: '【家庭でまず確認すべきこと】散歩の距離や時間を減らし、愛犬の反応を観察してください。無理な運動は避けてください。',
+                            warning: '疲れやすさが著しい場合は、獣医師に相談し、心臓検査を受けてください。'
+                        },
+                        { 
+                            title: '循環器ケア・心臓管理', 
+                            desc: '定期的な心臓検査（エコー等）、適度な運動、塩分管理が重要です。',
+                            details: '心臓病の進行を遅らせるには、医学的管理と生活習慣の改善が不可欠です。',
+                            action: '【家庭でまず確認すべきこと】食事の塩分量を確認し、定期的に心臓検査を受けてください。',
+                            warning: '心臓病と診断された場合は、獣医師の指示に従い、定期的な検査と投薬管理が必須です。'
+                        }
+                    ]
+                },
+                {
+                    name: 'メンタル・脳',
+                    color: 'bg-purple-50 border-purple-300',
+                    textColor: 'text-purple-900',
+                    risks: [
+                        { 
+                            title: '認知機能低下・犬の認知症', 
+                            desc: '加齢に伴う認知機能不全（犬の認知症）の兆候かもしれません。',
+                            details: '呼びかけに反応しなくなったり、命令を理解しなくなったりするのは、脳の老化を示唆しています。犬の認知症は、人間のアルツハイマー病に似ています。',
+                            action: '【家庭でまず確認すべきこと】愛犬が呼びかけにどのくらい反応するか、毎日観察してください。',
+                            warning: '認知機能の低下が見られたら、獣医師に相談し、脳機能をサポートするサプリメント（DHA等）の使用を検討してください。'
+                        },
+                        { 
+                            title: 'ストレス・行動異常', 
+                            desc: '不安やストレスが高まっている可能性があります。環境改善が必要です。',
+                            details: 'ストレスは免疫機能を低下させ、多くの疾患の原因となります。愛犬の心身の健康を守ることが重要です。',
+                            action: '【家庭でまず確認すべきこと】愛犬が安心できる場所を作り、毎日の生活パターンを安定させてください。',
+                            warning: 'ストレスが著しい場合は、獣医師に相談し、行動療法やサプリメントの使用を検討してください。'
+                        },
+                        { 
+                            title: 'メンタルケア・脳機能サポート', 
+                            desc: 'サプリメント（DHA等）、定期的な刺激、安心できる環境作りが重要です。',
+                            details: '高齢犬の脳機能を保つには、認知的刺激と栄養管理が重要です。',
+                            action: '【家庭でまず確認すべきこと】毎日、愛犬と遊んだり、散歩に行ったり、新しい環境を経験させてください。',
+                            warning: '認知症が進行している場合は、獣医師と相談し、生活環境を工夫し、愛犬のQOL（生活の質）を最大限に保つことが大切です。'
+                        }
+                    ]
+                }
+            ];
+            
+            const riskCategories = [];
+            catScores.forEach((score, index) => {
+                if (score <= 0) {
+                    riskCategories.push(index);
+                }
+            });
+            
+            if (riskCategories.length === 0) {
+                const minScoreIndex = catScores.indexOf(Math.min(...catScores));
+                riskCategories.push(minScoreIndex);
+            }
+            
+            let html = '<div class="mb-6 pb-4 border-b-2 border-gray-200"><h4 class="text-gray-900 font-bold text-base">検出されたリスク項目</h4><p class="text-gray-600 text-xs mt-1">以下の項目について、獣医師の見解に基づいた詳細分析を記載します。</p></div>';
+            
+            riskCategories.forEach((catIndex, idx) => {
+                const details = categoryDetails[catIndex];
+                html += `<div class="${idx > 0 ? 'mt-8' : ''} ${details.color} border-l-4 rounded-lg p-5"><h5 class="${details.textColor} font-bold text-sm mb-4">${details.name}</h5><div class="space-y-4">`;
+                
+                details.risks.forEach((risk, riskIdx) => {
+                    html += `
+                        <div class="bg-white bg-opacity-70 rounded p-4 border-l-2 border-gray-300">
+                            <p class="text-gray-800 text-sm font-semibold mb-2">${riskIdx + 1}. ${risk.title}</p>
+                            <p class="text-gray-700 text-xs mb-3 leading-relaxed">${risk.desc}</p>
+                            <div class="bg-gray-50 rounded p-3 mb-3 border-l-2 border-gray-400">
+                                <p class="text-gray-700 text-xs leading-relaxed"><strong>詳細：</strong>${risk.details}</p>
+                            </div>
+                            <div class="bg-blue-50 rounded p-3 mb-3 border-l-2 border-blue-400">
+                                <p class="text-gray-700 text-xs leading-relaxed">${risk.action}</p>
+                            </div>
+                            <div class="bg-yellow-50 rounded p-3 border-l-2 border-yellow-400">
+                                <p class="text-gray-700 text-xs leading-relaxed"><strong>⚠️ ${risk.warning}</strong></p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            });
+            
+            if (riskCategories.length > 1) {
+                html += `
+                    <div class="mt-8 bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-400 rounded-lg p-5">
+                        <p class="text-red-900 font-bold text-sm mb-3">複合的なリスク検出</p>
+                        <p class="text-gray-800 text-xs leading-relaxed mb-3">複数のカテゴリで異常が検出されています。これは全身的な健康低下を示唆している可能性があります。</p>
+                        <p class="text-gray-800 text-xs leading-relaxed"><strong>推奨アクション：</strong>できるだけ早く獣医師の総合診察を受けることを強く推奨します。複数の臓器や機能が同時に低下している場合、相互に影響を与える可能性があります。総合的なアプローチが必要です。</p>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('detailed-report-container').innerHTML = html;
+        }
+
+        function toggleBlur() {
+            const blurContent = document.getElementById('blur-content');
+            const ctaOverlay = document.getElementById('cta-overlay');
+            
+            blurContent.classList.toggle('blur-content');
+            ctaOverlay.classList.add('hidden');
+            
+            // LINE URLへ遷移（新しいタブで開く）
+            setTimeout(() => {
+                window.open('https://lin.ee/Uah7R0F', '_blank');
+            }, 500);
+        }
+
+        function showResult() {
+            document.getElementById('step-diagnosis').classList.add('hidden');
+            document.getElementById('step-result').classList.remove('hidden');
+            
+            catScores = [];
+            for (let i = 0; i < 6; i++) {
+                const sum = answers.slice(i * 5, (i + 1) * 5).reduce((a, b) => a + b, 0);
+                catScores.push(sum);
+            }
+            
+            const totalScore = answers.reduce((a, b) => a + b, 0);
+            const deviation = Math.round(50 + (totalScore / 2));
+            const clampedDeviation = Math.max(30, Math.min(75, deviation));
+            
+            let baseAge = 0;
+            if (dogData.size === '小型') baseAge = dogData.age * 4 + 24;
+            else if (dogData.size === '中型') baseAge = dogData.age * 5 + 21;
+            else baseAge = dogData.age * 7 + 12;
+            if (dogData.age <= 2) baseAge = dogData.age * 12;
+            
+            const healthImpact = (50 - clampedDeviation) * 0.5;
+            const humanAge = Math.max(1, Math.round(baseAge + healthImpact));
+
+            let rank = 'D';
+            if (clampedDeviation >= 70) rank = 'S';
+            else if (clampedDeviation >= 60) rank = 'A';
+            else if (clampedDeviation >= 50) rank = 'B';
+            else if (clampedDeviation >= 40) rank = 'C';
+
+            document.getElementById('res-dog-name').innerText = dogData.name;
+            document.getElementById('res-deviation').innerText = clampedDeviation;
+            document.getElementById('res-human-age').innerText = humanAge + '歳';
+            document.getElementById('res-rank').innerText = rank;
+
+            const minScoreIndex = catScores.indexOf(Math.min(...catScores));
+            const feedbacks = [
+                "食生活や消化器系に不安があります。栄養吸収が落ちている可能性があり、全身の健康に影響を与える可能性があります。",
+                "尿の色や量の変化は『腎臓病』の初期サインの可能性があります。一度失った腎機能は戻りません。早期発見・早期治療が極めて重要です。",
+                "足腰の違和感は、言葉にできない『痛み』のサイン。関節炎やヘルニアが進行すると、歩行困難になる可能性があります。",
+                "皮膚や目、耳の異常は全身の免疫低下の現れかもしれません。アレルギーやホルモン異常の可能性も考えられます。",
+                "その『咳』は風邪ではなく、心臓からのSOSかもしれません。心臓病は進行性の疾患であり、早期の循環器検査が必須です。",
+                "認知機能やストレス耐性に変化が出ています。シニア期のQOL向上が必要です。脳機能をサポートするケアを検討してください。"
+            ];
+            document.getElementById('emergency-feedback').innerText = feedbacks[minScoreIndex];
+
+            generateDetailedReport();
+
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['消化器', '腎臓', '運動器', '皮膚', '循環器', 'メンタル'],
+                    datasets: [{
+                        label: '健康スコア',
+                        data: catScores.map(s => s + 25),
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: '#10B981',
+                        pointBackgroundColor: '#10B981',
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 40,
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
